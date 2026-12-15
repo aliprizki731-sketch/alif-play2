@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ALIF PLAY</title>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:linear-gradient(135deg,#001aff,#00b4ff);min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:12px;color:#fff;overflow-x:hidden}
+.card{background:#fff;color:#222;width:100%;max-width:380px;border-radius:24px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.header{background:linear-gradient(135deg,#001aff,#0066ff);padding:20px;text-align:center;position:relative;overflow:hidden}
+.header::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 20% 20%,rgba(255,255,255,.2),transparent 60%);pointer-events:none}
+.header h1{font-size:26px;text-shadow:0 2px 10px rgba(0,0,0,.3)}.header p{opacity:.9;font-size:13px;margin-top:4px}
+.body{padding:14px}h2{font-size:20px;margin-bottom:6px}.sub{font-size:13px;color:#666;margin-bottom:14px}
+label{font-size:12px;font-weight:700;color:#555}
+input{width:100%;padding:13px 14px;border:2px solid #b3d9ff;border-radius:12px;margin:6px 0 12px;outline:none;font-size:15px;transition:.2s}
+input:focus{border-color:#0066ff;box-shadow:0 0 0 3px rgba(0,102,255,.15)}
+.btn{width:100%;padding:14px;border:none;border-radius:12px;font-weight:900;font-size:16px;cursor:pointer;transition:transform .1s,box-shadow .2s}
+.btn:active{transform:scale(.97)}
+.btn-blue{background:linear-gradient(90deg,#001aff,#0066ff);color:#fff;box-shadow:0 4px 15px rgba(0,102,255,.4)}
+.btn-green{background:linear-gradient(90deg,#00c853,#00e676);color:#fff;box-shadow:0 4px 15px rgba(0,200,83,.4)}
+.btn-gray{background:#eef2ff;color:#333}
+.btn-gold{background:linear-gradient(90deg,#FFD700,#FFA000);color:#000;box-shadow:0 4px 15px rgba(255,193,7,.4)}
+.btn-purple{background:linear-gradient(90deg,#7C4DFF,#651FFF);color:#fff;box-shadow:0 4px 15px rgba(124,77,255,.4)}
+.btn-red{background:linear-gradient(90deg,#FF5252,#D32F2F);color:#fff;box-shadow:0 4px 15px rgba(255,82,82,.4)}
+#menuCard{display:none!important}
+#menuCard.show{display:block!important}
+#loginCard{display:block}
+.row{display:flex;gap:8px;margin-top:10px}.row .btn{flex:1;padding:12px 4px;font-size:14px}
+.welcome{background:linear-gradient(135deg,#e8f0ff,#f5f9ff);padding:12px;border-radius:14px;text-align:center;margin-bottom:10px;font-weight:700;color:#001aff;border:1px solid #cce0ff}
+.coinsBar{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(135deg,#FFF8E1,#FFFDE7);border:2px solid #FFC107;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-weight:900}
+.small{font-size:12px;color:#888;text-align:center;margin-top:12px}
+.badge{display:inline-block;background:linear-gradient(90deg,#ffe600,#ffb300);color:#000;font-size:11px;padding:4px 10px;border-radius:99px;font-weight:900;margin-top:8px;box-shadow:0 2px 8px rgba(255,193,7,.5)}
+.skinBox{background:linear-gradient(135deg,#f0f4ff,#fafcff);border-radius:14px;padding:12px;margin-top:10px;border:1px solid #e0e8ff}
+.skinTitle{font-weight:900;font-size:13px;margin-bottom:8px;color:#001aff}
+.skins{display:flex;gap:6px;flex-wrap:wrap}
+.skinBtn{flex:1 1 calc(33% - 6px);min-width:0;padding:10px 2px 8px;border:3px solid transparent;border-radius:12px;cursor:pointer;font-size:22px;text-align:center;background:#fff;position:relative;overflow:hidden;transition:transform .15s,box-shadow .2s}
+.skinBtn:active{transform:scale(.95)}
+.skinBtn.active{border-color:#0066ff;box-shadow:0 0 0 3px #b3d9ff,0 4px 12px rgba(0,102,255,.3)}
+.skinBtn.t1{border-color:#E0E0E0}.skinBtn.t2{border-color:#4FC3F7;background:#E1F5FE}.skinBtn.t3{border-color:#FFB300;background:#FFF8E1}.skinBtn.t4{border-color:#7C4DFF;background:#EDE7F6}.skinBtn.t5{border-color:#FFD700;background:linear-gradient(135deg,#FFFDE7,#FFECB3);animation:legendGlow 2s infinite}
+@keyframes legendGlow{0%,100%{box-shadow:0 0 8px rgba(255,215,0,.5)}50%{box-shadow:0 0 20px rgba(255,215,0,.9)}}
+.skinBtn small{display:block;font-size:9px;font-weight:700;color:#333;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.skinBtn .price{font-size:10px;font-weight:900;color:#FF6D00}.skinBtn .ownedTag{font-size:9px;font-weight:900;color:#00C853}
+.tierTag{position:absolute;top:2px;left:4px;font-size:8px;font-weight:900;padding:1px 5px;border-radius:99px;color:#fff}
+.t1 .tierTag{background:#9E9E9E}.t2 .tierTag{background:#0288D1}.t3 .tierTag{background:#FF8F00}.t4 .tierTag{background:#7C4DFF}.t5 .tierTag{background:#D32F2F}
+.filterRow{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+.filterBtn{flex:1;padding:7px 2px;border:2px solid #ddd;background:#fff;border-radius:99px;font-size:10px;font-weight:900;cursor:pointer;color:#666;white-space:nowrap;transition:.2s}
+.filterBtn.active{background:#001aff;color:#fff;border-color:#001aff}
+#gameScreen{display:none;width:100%;max-width:380px;position:relative;padding-top:15px}
+#gameCanvas{display:block;width:100%;height:auto;aspect-ratio:360/500;object-fit:contain;border-radius:24px;touch-action:none;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+#tapArea{display:flex;gap:10px;margin-top:12px}
+#tapArea button{flex:1;min-height:62px;border:0;border-radius:18px;color:#fff;font-size:clamp(15px,4vw,20px);font-weight:900;letter-spacing:.3px;box-shadow:0 7px 0 rgba(0,0,0,.16),0 10px 22px rgba(0,0,0,.16);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#tapP1{background:linear-gradient(135deg,#2498ff,#0870d8)}
+#tapArea button:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.16)}
+@media(max-height:700px){#tapArea button{min-height:54px}}
+.gameTop{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:0 5px}.gameTop b{font-size:18px}.gameTop button{border:none;background:#fff;color:#222;padding:8px 14px;border-radius:99px;font-weight:900;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+#gameOverBox{display:none;position:absolute;left:12px;right:12px;top:110px;background:#fff;color:#222;border-radius:20px;padding:20px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.4);z-index:10;animation:popIn .3s}
+#gameOverBox h2{font-size:24px;margin-bottom:6px}#gameOverBox p{font-size:14px;color:#666;line-height:1.6}#gameOverBox .scoreBig{font-size:42px;font-weight:900;color:#001aff;line-height:1}
+#chatBox,#redeemBox,#rankBox,#animOverlay,#onlineBox{display:none}
+#chatBox{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:99;align-items:flex-end;justify-content:center;padding:12px}
+.chatWin{background:#fff;width:100%;max-width:380px;height:78vh;border-radius:22px;display:flex;flex-direction:column;overflow:hidden;color:#222}
+.chatHead{display:flex;justify-content:space-between;align-items:center;padding:14px;background:linear-gradient(90deg,#001aff,#0066ff);color:#fff}
+.chatHead button{border:none;background:#fff;padding:6px 12px;border-radius:99px;font-weight:900;cursor:pointer}
+#chatList{flex:1;overflow:auto;padding:12px;background:#f0f4ff}.msg{margin-bottom:8px}.msg.me{text-align:right}
+.bubble{display:inline-block;max-width:82%;background:#fff;padding:8px 12px;border-radius:14px;text-align:left;color:#222}.msg.me .bubble{background:#0066ff;color:#fff}
+.chatInput{display:flex;padding:10px;gap:8px;background:#fff}.chatInput input{margin:0;flex:1;border-radius:99px}.chatInput button{padding:12px 18px;border:none;border-radius:99px;background:#0066ff;color:#fff;font-weight:900;cursor:pointer}
+.online{font-size:11px;background:#00c853;color:#fff;padding:3px 8px;border-radius:99px}
+#redeemBox{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:99;align-items:center;justify-content:center;padding:12px}
+.redeemWin{background:#fff;width:100%;max-width:360px;border-radius:22px;overflow:hidden;color:#222}
+.redeemHead{padding:16px;background:linear-gradient(90deg,#FFD700,#FFA000);text-align:center;color:#000}.redeemHead h3{font-size:20px}.redeemBody{padding:16px}
+.redeemBody input{text-align:center;text-transform:uppercase;font-weight:900;letter-spacing:2px;font-size:18px}
+.secretBox{background:#FFF8E1;border:2px dashed #FFA000;border-radius:12px;padding:12px;font-size:12px;line-height:1.6;margin-top:10px;text-align:center}
+.immortalBox{display:none;background:#E8F5E9;border:2px solid #00C853;border-radius:12px;padding:12px;margin-top:12px;text-align:center}
+.immortalToggle{width:100%;padding:12px;border:none;border-radius:12px;font-weight:900;font-size:15px;cursor:pointer;margin-top:8px}.immortalToggle.on{background:#00C853;color:#fff}.immortalToggle.off{background:#e0e0e0;color:#333}
+.powerBtn{flex:1 1 calc(33% - 6px);min-width:0;padding:8px 2px;border:2px solid #E0E0E0;border-radius:10px;cursor:pointer;font-size:18px;text-align:center;background:#fff;transition:.15s}
+.powerBtn:active{transform:scale(.95)}
+.powerBtn small{display:block;font-size:9px;font-weight:700;color:#333;margin-top:1px}.powerBtn b{font-size:10px;color:#FF6D00}
+.soundBtn{position:absolute;top:60px;right:8px;z-index:5;background:rgba(255,255,255,.9);border:none;padding:7px 10px;border-radius:99px;font-size:16px;cursor:pointer}
+@keyframes popIn{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.05);opacity:1}100%{transform:scale(1)}}
+@keyframes bounceBig{0%,100%{transform:scale(1) translateY(0)}50%{transform:scale(1.15) translateY(-8px)}}
+@keyframes wiggle{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes spinSlot{0%{transform:rotate(0)}50%{transform:rotate(5deg) scale(1.05)}100%{transform:rotate(0)}}
+@keyframes confettiFall{0%{transform:translateY(-20px) rotate(0);opacity:1}100%{transform:translateY(320px) rotate(360deg);opacity:0}}
+#animOverlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;align-items:center;justify-content:center;padding:16px}
+.animCard{background:#fff;width:100%;max-width:330px;border-radius:24px;padding:22px;text-align:center;color:#222;position:relative;overflow:hidden;animation:popIn .3s ease}
+.animCard.legendary{background:linear-gradient(135deg,#FFFDE7,#FFECB3)}
+.animEmoji{font-size:72px;display:inline-block;animation:bounceBig 0.8s infinite}.animEmoji.spin{animation:spinSlot .25s infinite}.animEmoji.wiggle{animation:wiggle .4s infinite}
+.confetti{position:absolute;top:0;width:8px;height:10px;border-radius:2px;animation:confettiFall 1s ease-in forwards;pointer-events:none}
+.gachaBox{background:#111;color:#fff;border-radius:16px;padding:14px;margin:12px 0;font-size:48px;min-height:80px;display:flex;align-items:center;justify-content:center;letter-spacing:6px}
+/* Daily Login & Online Styles */
+#dailyBox{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:150;align-items:center;justify-content:center;padding:12px;display:none}
+.dailyWin{background:#fff;width:100%;max-width:360px;border-radius:22px;overflow:hidden;color:#222;animation:popIn .3s}
+.dailyHead{padding:18px;background:linear-gradient(135deg,#FF6D00,#FFB300);text-align:center;color:#fff}
+.dailyHead h3{font-size:20px}
+.dailyBody{padding:16px}
+.dailyGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
+.dailyDay{background:#f0f4ff;border-radius:10px;padding:8px 2px;text-align:center;font-size:11px;font-weight:700;border:2px solid transparent}
+.dailyDay.claimed{background:#E8F5E9;border-color:#00C853;color:#00C853}
+.dailyDay.today{background:#FFF8E1;border-color:#FFC107;animation:pulse 1.5s infinite}
+.dailyDay .dayEmoji{font-size:20px;display:block}
+.dailyDay .dayReward{font-size:9px;color:#FF6D00}
+#onlineBox{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:99;align-items:center;justify-content:center;padding:12px}
+.onlineWin{background:#fff;width:100%;max-width:360px;border-radius:22px;overflow:hidden;color:#222}
+.onlineHead{padding:16px;background:linear-gradient(90deg,#00C853,#00E676);text-align:center;color:#fff}
+.onlineBody{padding:16px;max-height:400px;overflow:auto}
+.onlinePlayer{display:flex;align-items:center;gap:10px;padding:10px;background:#f0f4ff;border-radius:12px;margin-bottom:8px}
+.onlinePlayer .avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#0066ff,#00b4ff);display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff}
+.onlinePlayer .info{flex:1}
+.onlinePlayer .info b{font-size:14px}
+.onlinePlayer .info small{display:block;font-size:11px;color:#666}
+.onlinePlayer .dot{width:10px;height:10px;border-radius:50%;background:#00C853;box-shadow:0 0 8px #00C853}
+</style>
+</head>
+<body>
+<div class="card" id="loginCard">
+  <div class="header"><h1>🎮 ALIF PLAY</h1><p>Main Bareng Teman!</p><span class="badge">✨ LOGIN HARIAN + SKIN EPIC!</span></div>
+  <div class="body">
+    <h2 id="loginTitle">Masuk</h2>
+    <p class="sub" id="loginSub">Masuk pakai PIN 6 digit kamu</p>
+    <label>Nama Kamu</label>
+    <input id="username" placeholder="Contoh: alif123" value="">
+    <label>PIN (6 digit)</label>
+    <input id="pin" type="password" inputmode="numeric" maxlength="6" placeholder="Contoh: 123456" value="">
+    <button class="btn btn-blue" id="loginBtn" onclick="doLogin()">MASUK & MAIN! 🚀</button>
+    <button class="btn btn-gray" style="margin-top:8px" onclick="toggleLoginMode()" id="toggleModeBtn">Belum punya akun? Daftar</button>
+    <p class="small" id="statusTxt">Menghubungkan ke server...</p>
+  </div>
+</div>
+
+<div class="card" id="menuCard">
+  <div class="header"><h1>🎮 ALIF PLAY</h1><p>Selamat Datang! <span class="online">● ONLINE</span></p></div>
+  <div class="body">
+    <div class="welcome">Halo, <span id="showName">Player</span>! 👋<br><span style="font-size:12px;color:#666;font-weight:400">Skor Terbaik: <span id="bestScore">0</span> | <b id="tierTxt">TIER 1</b></span></div>
+    <div class="coinsBar"><span>🪙 KOIN: <span id="coinTxt">0</span></span><span style="font-size:11px;color:#666;font-weight:400">Ambil koin di game!</span></div>
+
+    <button class="btn btn-green" onclick="startGame()">▶️ MAIN FLAPPY 🐦</button>
+    <div class="row">
+      <button class="btn btn-gold" onclick="openDaily()">📅 LOGIN HARIAN</button>
+      <button class="btn btn-blue" onclick="openOnlineList()">👥 SIAPA YANG ONLINE</button>
+    </div>
+
+    <div class="skinBox">
+      <div class="skinTitle">⚡ TOKO POWER-UP</div>
+      <div class="skins">
+        <div class="powerBtn" onclick="buyPower('shield')">🛡️<small>SHIELD</small><b>🪙 30</b><br><small style="color:#00C853">Punya: <span id="cntShield">0</span></small></div>
+        <div class="powerBtn" onclick="buyPower('magnet')">🧲<small>MAGNET</small><b>🪙 30</b><br><small style="color:#00C853">Punya: <span id="cntMagnet">0</span></small></div>
+        <div class="powerBtn" onclick="buyPower('double')">🪙<small>KOIN x2</small><b>🪙 50</b><br><small style="color:#00C853">Punya: <span id="cntDouble">0</span></small></div>
+        <div class="powerBtn" onclick="buyPower('slow')">🐢<small>SLOW</small><b>🪙 40</b><br><small style="color:#00C853">Punya: <span id="cntSlow">0</span></small></div>
+        <div class="powerBtn" onclick="buyPower('revive')">❤️<small>REVIVE</small><b>🪙 50</b><br><small style="color:#00C853">Punya: <span id="cntRevive">0</span></small></div>
+        <div class="powerBtn" onclick="buyImmortal30()" style="border-color:#FFD700;background:#FFF8E1">🛡️<small>IMORTAL 30dt</small><b>🪙 300</b></div>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:8px"><button class="btn btn-purple" onclick="doGacha()" style="flex:1;padding:12px">🎲 GACHA 100 🪙</button></div>
+      <p style="font-size:11px;color:#666;margin-top:6px;text-align:center" id="activePowerTxt">Power aktif: -</p>
+    </div>
+
+    <div class="skinBox">
+      <div class="skinTitle">🎨 TOKO SKIN - <span id="skinCountTxt"></span> | Aktif: <b id="skinName">KUNING</b> <span id="skinTierLabel"></span></div>
+      <p style="font-size:11px;color:#666;margin-bottom:8px">🥉 Biasa → 🥈 Lumayan → 🥇 Keren → 💎 Sultan → 👑 Dewa</p>
+      <div class="filterRow">
+        <button class="filterBtn active" id="f-all" onclick="setSkinFilter('all')">Semua</button>
+        <button class="filterBtn" id="f-1" onclick="setSkinFilter(1)">🥉</button>
+        <button class="filterBtn" id="f-2" onclick="setSkinFilter(2)">🥈</button>
+        <button class="filterBtn" id="f-3" onclick="setSkinFilter(3)">🥇</button>
+        <button class="filterBtn" id="f-4" onclick="setSkinFilter(4)">💎</button>
+        <button class="filterBtn" id="f-5" onclick="setSkinFilter(5)">👑</button>
+      </div>
+      <div class="skins" id="skinAll"></div>
+      <p style="font-size:11px;color:#666;margin-top:6px;text-align:center" id="skinDescTxt"></p>
+    </div>
+
+    <div class="row"><button class="btn btn-gray" onclick="showRank()">🏆 RANK</button><button class="btn btn-blue" onclick="openChat()">💬 CHAT</button></div>
+    <div class="row"><button class="btn btn-gold" onclick="openRedeem()">🎁 REDEEM</button><button class="btn btn-gray" onclick="doLogout()">🚪 KELUAR</button></div>
+    <div class="row"><button class="btn btn-gray" onclick="toggleSound()" id="soundToggleBtn">🔊 SUARA: ON</button><button class="btn btn-gray" onclick="toggleAnim()" id="animToggleBtn">✨ ANIMASI: ON</button></div>
+  </div>
+</div>
+
+<div id="gameScreen">
+  <div class="gameTop"><b>🐦 FLAPPY - <span id="scoreTxt">0</span> | 🪙 <span id="gameCoinTxt">0</span></b><button onclick="backToMenu()">✕ MENU</button></div>
+  <canvas id="gameCanvas" width="360" height="500"></canvas>
+  <button class="soundBtn" onclick="toggleSound()" id="gameSoundBtn">🔊</button>
+  <div id="gameOverBox"><h2>💥 GAME OVER!</h2><div class="scoreBig" id="finalScore">0</div><p>Skor Kamu<br><span id="finalDetail">🪙 Koin: +0 | Terbaik: 0</span></p><button class="btn btn-green" onclick="useRevive()" id="reviveBtn" style="margin-top:14px">❤️ HIDUP LAGI! (1 Revive)</button><button class="btn btn-gold" onclick="buyReviveNow()" style="margin-top:8px">🪙 BELI REVIVE 50 KOIN & HIDUP!</button><button class="btn btn-gray" onclick="retryGame()" id="retryBtn" style="margin-top:8px">🔄 COBA LAGI!</button><button class="btn btn-gray" onclick="backToMenu()" style="margin-top:8px">🏠 MENU</button></div>
+  <div id="tapArea"><button id="tapP1" onpointerdown="flap()">⬆️ KAMU LONCAT</button></div>
+  <p style="text-align:center;margin-top:10px;font-size:13px">Skin: <b id="gameSkinName">KUNING</b> | <b id="gameTierTxt">TIER 1</b> | <span id="gamePowerTxt"></span></p>
+</div>
+
+<div id="chatBox"><div class="chatWin"><div class="chatHead"><b>💬 CHAT ONLINE</b><button onclick="closeChat()">X</button></div><div id="chatList"><p style="color:#888;text-align:center">Memuat chat...</p></div><div class="chatInput"><input id="chatInput" placeholder="Ketik pesan..."><button onclick="sendChat()">KIRIM</button></div></div></div>
+
+<div id="redeemBox"><div class="redeemWin"><div class="redeemHead"><h3>🎁 REDEEM KODE</h3><p style="font-size:12px">Masukkan kode rahasia!</p></div><div class="redeemBody"><label>KODE REDEEM</label><input id="redeemInput" placeholder="KETIK KODE DI SINI"><button class="btn btn-gold" onclick="claimRedeem()">🎁 CLAIM HADIAH!</button><div class="immortalBox" id="immortalBox"><div style="font-weight:900;color:#00C853">🛡️ MODE IMORTAL TERBUKA!</div><div style="font-size:12px;color:#666;margin-top:4px">Burung gak bisa mati kalo nabrak pipa / jatuh</div><button class="immortalToggle off" id="immortalToggleBtn" onclick="toggleImmortal()">🛡️ IMORTAL: OFF</button></div><button class="btn btn-gray" style="margin-top:8px" onclick="closeRedeem()">TUTUP</button><div class="secretBox">🤫 <b>Kode-nya RAHASIA!</b><br>Mau kode? <b>Tanya ke Bang Alif!</b></div></div></div></div>
+
+<div id="rankBox" style="position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:99;align-items:center;justify-content:center;padding:12px;display:none"><div style="background:#fff;width:100%;max-width:360px;border-radius:22px;overflow:hidden;color:#222"><div style="padding:16px;background:linear-gradient(90deg,#FFD700,#FFA000);text-align:center;color:#000"><h3>🏆 LEADERBOARD</h3><p style="font-size:12px">Top 10 Pemain ALIF PLAY!</p></div><div id="rankList" style="padding:16px;max-height:320px;overflow:auto"><p style="text-align:center;color:#888">Memuat rank...</p></div><div style="padding:0 16px 16px"><button class="btn btn-gray" onclick="closeRank()">TUTUP</button></div></div></div>
+
+<div id="animOverlay"><div class="animCard" id="animCard"><div id="confettiBox"></div><div class="animEmoji" id="animEmoji">🎁</div><h2 id="animTitle" style="font-size:22px;margin:8px 0 4px">BERHASIL!</h2><p id="animDesc" style="color:#666;font-size:13px;line-height:1.5">Kamu dapet hadiah!</p><div class="gachaBox" id="gachaSlot" style="display:none">🎲🎲🎲</div><div id="animBtns" style="margin-top:14px"></div></div></div>
+
+<!-- DAILY LOGIN BOX -->
+<div id="dailyBox"><div class="dailyWin">
+  <div class="dailyHead"><h3>📅 LOGIN HARIAN</h3><p style="font-size:12px;opacity:.9">Login tiap hari buat dapet hadiah!</p></div>
+  <div class="dailyBody">
+    <div class="dailyGrid" id="dailyGrid"></div>
+    <div id="dailyStatus" style="font-size:12px;text-align:center;margin:8px 0;font-weight:900;min-height:18px"></div>
+    <button class="btn btn-gold" id="dailyClaimBtn" onclick="claimDaily()">🎁 AMBIL HADIAH HARI INI!</button>
+    <button class="btn btn-gray" style="margin-top:8px" onclick="closeDaily()">TUTUP</button>
+  </div>
+</div></div>
+
+<!-- WHO'S ONLINE BOX -->
+<div id="onlineBox"><div class="onlineWin">
+  <div class="onlineHead"><h3>👥 SIAPA YANG ONLINE</h3><p style="font-size:12px;opacity:.9">Pemain yang sedang aktif</p></div>
+  <div class="onlineBody" id="onlineList">
+    <p style="text-align:center;color:#888">Memuat pemain online...</p>
+  </div>
+  <div style="padding:0 16px 16px"><button class="btn btn-gray" onclick="closeOnlineList()">TUTUP</button></div>
+</div></div>
+
+<script>
+var firebaseConfig={apiKey:"AIzaSyDafbvqfnVHDyVauppXJP_IkKmvu1jRGcI",authDomain:"alif-play2.firebaseapp.com",databaseURL:"https://alif-play2-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"alif-play2",storageBucket:"alif-play2.firebasestorage.app",messagingSenderId:"462701287104",appId:"1:462701287104:web:35bfd9bb225fb9ac2abf25",measurementId:"G-QH7JZFP06R"};
+firebase.initializeApp(firebaseConfig);var db=firebase.database();var auth=firebase.auth();var onlineConnected=false;
+db.ref('.info/connected').on('value',function(snap){onlineConnected=snap.val()===true;var st=document.getElementById('statusTxt');if(st)st.textContent=onlineConnected?'✅ Server online siap dipakai':'⚠️ Menghubungkan server...';});
+
+var soundOn=localStorage.getItem('alif_sound')!=='off';var animOn=localStorage.getItem('alif_anim')!=='off';var audioCtx=null;
+function getAudio(){if(!audioCtx){try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume();return audioCtx;}
+function playTone(freq,dur,type,vol,slideTo){if(!soundOn)return;var ctx=getAudio();if(!ctx)return;var o=ctx.createOscillator();var g=ctx.createGain();o.type=type||'sine';o.frequency.setValueAtTime(freq,ctx.currentTime);if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,ctx.currentTime+dur);g.gain.setValueAtTime(vol||0.15,ctx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+dur);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+dur);}
+function sfxFlap(){playTone(400,0.12,'sine',0.18,800);}function sfxCoin(){playTone(900,0.08,'sine',0.2);setTimeout(function(){playTone(1400,0.15,'sine',0.2);},70);}function sfxScore(){playTone(600,0.12,'triangle',0.18,900);}function sfxDie(){playTone(300,0.4,'sawtooth',0.2,60);setTimeout(function(){playTone(150,0.3,'square',0.12,50);},100);}function sfxClick(){playTone(700,0.06,'triangle',0.12);}function sfxBuy(){playTone(500,0.1,'triangle',0.18);setTimeout(function(){playTone(700,0.1,'triangle',0.18);},80);setTimeout(function(){playTone(1000,0.18,'triangle',0.18);},160);}function sfxJackpot(){[500,700,900,1200,1500].forEach(function(f,i){setTimeout(function(){playTone(f,0.15,'triangle',0.2);},i*120);});}
+
+function toggleSound(){soundOn=!soundOn;localStorage.setItem('alif_sound',soundOn?'on':'off');updateSoundBtn();if(soundOn)sfxClick();}
+function updateSoundBtn(){document.getElementById('soundToggleBtn').textContent=soundOn?'🔊 SUARA: ON':'🔇 SUARA: OFF';document.getElementById('gameSoundBtn').textContent=soundOn?'🔊':'🔇';}
+function toggleAnim(){animOn=!animOn;localStorage.setItem('alif_anim',animOn?'on':'off');document.getElementById('animToggleBtn').textContent=animOn?'✨ ANIMASI: ON':'✨ ANIMASI: OFF';sfxClick();}
+function updateAnimBtn(){document.getElementById('animToggleBtn').textContent=animOn?'✨ ANIMASI: ON':'✨ ANIMASI: OFF';}
+updateSoundBtn();updateAnimBtn();
+
+function syncToCloud(){if(!currentUser||!db)return;try{db.ref('users/'+currentUser).update({coins:coins,best:best,skin:mySkin,ownedSkins:ownedSkins,usedCodes:usedCodes,powers:powers,time:Date.now()});db.ref('leaderboard/'+currentUser).set({name:currentUser,score:best,coins:coins,skin:mySkin,time:Date.now()});}catch(e){}}
+
+var currentUser='';var best=parseInt(localStorage.getItem('alif_best')||'0');var coins=parseInt(localStorage.getItem('alif_coins')||'0');var mySkin=localStorage.getItem('alif_skin')||'kuning';var ownedSkins=JSON.parse(localStorage.getItem('alif_owned')||'["kuning"]');var usedCodes=JSON.parse(localStorage.getItem('alif_usedcodes')||'[]');var immortalUnlocked=localStorage.getItem('alif_immortal_unlocked')==='1';var immortalOn=localStorage.getItem('alif_immortal_on')==='1';var powers=JSON.parse(localStorage.getItem('alif_powers')||'{"shield":0,"magnet":0,"double":0,"slow":0,"revive":1}');var immortal30Until=0;var activeShield=false,activeMagnet=false,activeDouble=false,activeSlow=false;var skinFilter='all';var pendingBuySkin=null;var particles=[];
+
+// Daily login state
+var lastDailyClaim=localStorage.getItem('alif_last_daily')||''; // format YYYY-MM-DD
+var dailyStreak=parseInt(localStorage.getItem('alif_daily_streak')||'0');
+
+// Online tracking
+var onlineRef=null;
+var onlineListener=null;
+
+var REDEEM_CODES={'ALIF100':{type:'coin',amount:100,msg:'100 Koin'},'NDXALIP':{type:'coin',amount:200,msg:'200 Koin'},'SULTAN':{type:'coin',amount:500,msg:'500 Koin'},'BANGALIF':{type:'coin',amount:1000,msg:'1000 Koin! SULTAN!'},'PELANGI':{type:'skin',skin:'pelangi',msg:'Skin PELANGI!'},'NAGA':{type:'skin',skin:'naga',msg:'Skin NAGA!'},'DIAMOND':{type:'skin',skin:'diamond',msg:'Skin DIAMOND!'},'GALAXY':{type:'skin',skin:'galaxy',msg:'Skin GALAXY!'},'IMORTAL':{type:'immortal',msg:'Mode IMORTAL Terbuka!'},'IMMORTAL':{type:'immortal',msg:'Mode IMORTAL Terbuka!'},'KUCING':{type:'skin',skin:'kucing',msg:'Skin KUCING!'},'UNICORN':{type:'skin',skin:'unicorn',msg:'Skin UNICORN!'},'DEWA':{type:'skin',skin:'dewa',msg:'Skin DEWA TIER 5!'},'MABAR':{type:'coin',amount:300,msg:'300 Koin Mabar!'},'MATAHARI':{type:'skin',skin:'matahari',msg:'Skin MATAHARI!'},'IBLIS':{type:'skin',skin:'iblis',msg:'Skin IBLIS!'}};
+
+var SKINS={
+kuning:{body:'#FFEB3B',wing:'#FFC107',belly:'#FFF59D',name:'KUNING',emoji:'🐤',price:0,tier:1,anim:'flapPelan',trail:null,desc:'Biasa aja'},
+merah:{body:'#FF5252',wing:'#D32F2F',belly:'#FFCDD2',name:'MERAH',emoji:'🔴',price:20,tier:1,anim:'flapPelan',trail:null,desc:'Biasa aja'},
+biru:{body:'#40C4FF',wing:'#0288D1',belly:'#B3E5FC',name:'BIRU',emoji:'🔵',price:30,tier:1,anim:'flapPelan',trail:null,desc:'Biasa aja'},
+hijau:{body:'#69F0AE',wing:'#00C853',belly:'#C8E6C9',name:'HIJAU',emoji:'🟢',price:30,tier:1,anim:'flapPelan',trail:null,desc:'Biasa aja'},
+hitam:{body:'#424242',wing:'#212121',belly:'#9E9E9E',name:'HITAM',emoji:'⚫',price:50,tier:1,anim:'flapPelan',trail:null,desc:'Biasa aja'},
+pink:{body:'#FF80BF',wing:'#EC407A',belly:'#F8BBD0',name:'PINK',emoji:'🩷',price:50,tier:1,anim:'flapPelan',trail:null,desc:'Biasa aja'},
+kucing:{body:'#FFB74D',wing:'#FF8A65',belly:'#FFE0B2',name:'KUCING',emoji:'🐱',price:150,tier:2,anim:'flapTrail',trail:'#FFB74D',desc:'Lumayan'},
+anjing:{body:'#BCAAA4',wing:'#8D6E63',belly:'#D7CCC8',name:'ANJING',emoji:'🐶',price:150,tier:2,anim:'flapTrail',trail:'#BCAAA4',desc:'Lumayan'},
+panda:{body:'#FFFFFF',wing:'#212121',belly:'#EEEEEE',name:'PANDA',emoji:'🐼',price:200,tier:2,anim:'flapTrail',trail:'#FFFFFF',desc:'Lumayan'},
+kelinci:{body:'#F8BBD0',wing:'#F48FB1',belly:'#FCE4EC',name:'KELINCI',emoji:'🐰',price:200,tier:2,anim:'flapTrail',trail:'#F8BBD0',desc:'Lumayan'},
+kodok:{body:'#69F0AE',wing:'#00C853',belly:'#C8E6C9',name:'KODOK',emoji:'🐸',price:250,tier:2,anim:'flapTrail',trail:'#69F0AE',desc:'Lumayan'},
+pizza:{body:'#FFD54F',wing:'#FF8F00',belly:'#FFE082',name:'PIZZA',emoji:'🍕',price:300,tier:2,anim:'flapTrail',trail:'#FFD54F',desc:'Lumayan'},
+emas:{body:'#FFD700',wing:'#FFA000',belly:'#FFF59D',name:'EMAS',emoji:'👑',price:500,tier:3,anim:'goyangKenceng',trail:'#FFD700',desc:'Keren'},
+api:{body:'#FF5722',wing:'#BF360C',belly:'#FFCCBC',name:'API',emoji:'🔥',price:600,tier:3,anim:'goyangKenceng',trail:'#FF5722',desc:'Keren'},
+es:{body:'#B3E5FC',wing:'#4FC3F7',belly:'#E1F5FE',name:'ES',emoji:'❄️',price:600,tier:3,anim:'goyangKenceng',trail:'#B3E5FC',desc:'Keren'},
+ninja:{body:'#37474F',wing:'#102027',belly:'#78909C',name:'NINJA',emoji:'🥷',price:700,tier:3,anim:'goyangKenceng',trail:'#78909C',desc:'Keren'},
+hantu:{body:'#FFFFFF',wing:'#CFD8DC',belly:'#ECEFF1',name:'HANTU',emoji:'👻',price:800,tier:3,anim:'melayang',trail:'#ECEFF1',desc:'Keren'},
+dino:{body:'#66BB6A',wing:'#2E7D32',belly:'#C8E6C9',name:'DINO',emoji:'🦖',price:900,tier:3,anim:'goyangKenceng',trail:'#66BB6A',desc:'Keren'},
+alien:{body:'#AED581',wing:'#7CB342',belly:'#DCEDC8',name:'ALIEN',emoji:'👽',price:1000,tier:3,anim:'melayang',trail:'#AED581',desc:'Keren'},
+robot:{body:'#90A4AE',wing:'#546E7A',belly:'#CFD8DC',name:'ROBOT',emoji:'🤖',price:1200,tier:3,anim:'kedip',trail:'#90A4AE',desc:'Keren'},
+pelangi:{body:'#FF5252',wing:'#7C4DFF',belly:'#FFFF00',name:'PELANGI',emoji:'🌈',price:1500,tier:4,anim:'pelangi',trail:'#FF5252',desc:'Sultan'},
+galaxy:{body:'#7C4DFF',wing:'#311B92',belly:'#B388FF',name:'GALAXY',emoji:'🌌',price:1800,tier:4,anim:'pelangi',trail:'#B388FF',desc:'Sultan'},
+naga:{body:'#00C853',wing:'#1B5E20',belly:'#FFD600',name:'NAGA',emoji:'🐉',price:2000,tier:4,anim:'naga',trail:'#00C853',desc:'Sultan'},
+diamond:{body:'#E1F5FE',wing:'#80DEEA',belly:'#FFFFFF',name:'DIAMOND',emoji:'💎',price:2000,tier:4,anim:'kilau',trail:'#E1F5FE',desc:'Sultan'},
+unicorn:{body:'#F8BBD0',wing:'#CE93D8',belly:'#FFFFFF',name:'UNICORN',emoji:'🦄',price:2500,tier:4,anim:'kilau',trail:'#F8BBD0',desc:'Sultan'},
+dewa:{body:'#FFD700',wing:'#FFF59D',belly:'#FFFFFF',name:'DEWA',emoji:'😇',price:5000,tier:5,anim:'dewa',trail:'#FFD700',desc:'PALING BAGUS!'},
+raja:{body:'#FFD700',wing:'#FF6D00',belly:'#FFF9C4',name:'RAJA',emoji:'🤴',price:6000,tier:5,anim:'dewa',trail:'#FFD700',desc:'PALING BAGUS!'},
+phoenix:{body:'#FF6D00',wing:'#E65100',belly:'#FFE0B2',name:'PHOENIX',emoji:'🔥',price:7000,tier:5,anim:'dewa',trail:'#FF6D00',desc:'API ABADI!'},
+titan:{body:'#607D8B',wing:'#37474F',belly:'#B0BEC5',name:'TITAN',emoji:'⚡',price:8000,tier:5,anim:'dewa',trail:'#607D8B',desc:'KEKUATAN TITAN!'},
+shadow:{body:'#1A1A2E',wing:'#16213E',belly:'#533483',name:'SHADOW',emoji:'🌑',price:9000,tier:5,anim:'naga',trail:'#533483',desc:'KEGELAPAN MUTLAK!'},
+crystal:{body:'#B2EBF2',wing:'#00BCD4',belly:'#E0F7FA',name:'CRYSTAL',emoji:'🔮',price:10000,tier:5,anim:'kilau',trail:'#00BCD4',desc:'KRISTAL AJAIB!'},
+matahari:{body:'#FFD600',wing:'#FF8F00',belly:'#FFEB3B',name:'MATAHARI',emoji:'☀️',price:22000,tier:5,anim:'matahari',trail:'#FFD600',desc:'DILUAR NALAR 🤯',bg:'solar'},
+iblis:{body:'#8B0000',wing:'#3E2723',belly:'#B71C1C',name:'IBLIS',emoji:'👹',price:28000,tier:5,anim:'iblis',trail:'#FF3D00',desc:'DILUAR NALAR 🤯',bg:'hell'}
+};
+
+function tierName(t){if(t===5)return '👑 DILUAR NALAR 🤯';return t===1?'🥉 BIASA AJA':t===2?'🥈 LUMAYAN':t===3?'🥇 KEREN':'💎 SULTAN';}
+function spawnConfetti(){var box=document.getElementById('confettiBox');box.innerHTML='';var colors=['#FF5252','#FFD700','#69F0AE','#40C4FF','#FF80BF','#FF9800','#7C4DFF'];for(var i=0;i<16;i++){var d=document.createElement('div');d.className='confetti';d.style.left=(Math.random()*90)+'%';d.style.background=colors[i%colors.length];d.style.animationDelay=(Math.random()*0.3)+'s';box.appendChild(d);}}
+function showAnim(emoji,title,desc,btnHTML,legendary,showSlot){var ov=document.getElementById('animOverlay');var card=document.getElementById('animCard');document.getElementById('animEmoji').textContent=emoji;document.getElementById('animEmoji').className='animEmoji'+(legendary?' wiggle':'');document.getElementById('animTitle').textContent=title;document.getElementById('animDesc').innerHTML=desc;document.getElementById('animBtns').innerHTML=btnHTML;document.getElementById('gachaSlot').style.display=showSlot?'flex':'none';card.className='animCard'+(legendary?' legendary':'');ov.style.display='flex';spawnConfetti();if(legendary)sfxJackpot();else sfxBuy();}
+function closeAnim(){document.getElementById('animOverlay').style.display='none';}
+
+function showBuyConfirm(k){var s=SKINS[k];pendingBuySkin=k;sfxClick();showAnim(s.emoji,'Beli Skin '+s.name+'?','<b>'+tierName(s.tier)+'</b><br>'+s.desc+'<br><br>Harga: <b>🪙 '+s.price+' koin</b><br>Koin kamu: <b>'+coins+'</b>','<button class="btn btn-green" onclick="confirmBuySkin()">✅ YA, BELI!</button><button class="btn btn-gray" style="margin-top:8px" onclick="closeAnim()">❌ BATAL</button>',s.tier>=4,false);}
+function confirmBuySkin(){var k=pendingBuySkin;if(!k)return;var s=SKINS[k];if(coins<s.price){closeAnim();showAnim('😢','KOIN KURANG!','Butuh <b>'+s.price+' koin</b>, kamu punya <b>'+coins+'</b>','<button class="btn btn-blue" onclick="closeAnim();startGame()">▶️ MAIN BUAT CARI KOIN</button>',false,false);return;}coins-=s.price;ownedSkins.push(k);mySkin=k;saveData();updateCoinUI();renderSkins();showAnim(s.emoji,'BERHASIL BELI! 🎉','Kamu dapet <b>'+s.name+' '+s.emoji+'</b>!<br><b>'+tierName(s.tier)+'</b><br>'+s.desc,'<button class="btn btn-green" onclick="closeAnim()">😍 KEREN!</button><button class="btn btn-blue" style="margin-top:8px" onclick="closeAnim();startGame()">▶️ COBA ANIMASINYA!</button>',s.tier>=4,false);}
+
+function saveImmortal(){localStorage.setItem('alif_immortal_unlocked',immortalUnlocked?'1':'0');localStorage.setItem('alif_immortal_on',immortalOn?'1':'0');}
+function updateImmortalUI(){var box=document.getElementById('immortalBox');var btn=document.getElementById('immortalToggleBtn');if(!box||!btn)return;box.style.display=immortalUnlocked?'block':'none';btn.textContent=immortalOn?'🛡️ IMORTAL: ON - KEBAL!':'🛡️ IMORTAL: OFF';btn.className='immortalToggle '+(immortalOn?'on':'off');}
+function toggleImmortal(){if(!immortalUnlocked){alert('Redeem kode IMORTAL dulu!');return;}immortalOn=!immortalOn;saveImmortal();updateImmortalUI();sfxClick();}
+function saveData(){syncToCloud();localStorage.setItem('alif_coins',coins);localStorage.setItem('alif_skin',mySkin);localStorage.setItem('alif_owned',JSON.stringify(ownedSkins));localStorage.setItem('alif_best',best);localStorage.setItem('alif_usedcodes',JSON.stringify(usedCodes));localStorage.setItem('alif_powers',JSON.stringify(powers));}
+function updateCoinUI(){document.getElementById('coinTxt').textContent=coins;document.getElementById('gameCoinTxt').textContent=coins;}
+function updatePowerUI(){document.getElementById('cntShield').textContent=powers.shield||0;document.getElementById('cntMagnet').textContent=powers.magnet||0;document.getElementById('cntDouble').textContent=powers.double||0;document.getElementById('cntSlow').textContent=powers.slow||0;document.getElementById('cntRevive').textContent=powers.revive||0;var acts=[];if(activeShield)acts.push('🛡️ Shield');if(activeMagnet)acts.push('🧲 Magnet');if(activeDouble)acts.push('🪙 x2');if(activeSlow)acts.push('🐢 Slow');if(Date.now()<immortal30Until)acts.push('🛡️ Imortal 30dt');document.getElementById('activePowerTxt').textContent='Power aktif: '+(acts.length?acts.join(' | '):'-');document.getElementById('gamePowerTxt').textContent=acts.join(' ');}
+var POWER_PRICE={shield:30,magnet:30,double:50,slow:40,revive:50};
+function buyPower(type){sfxClick();if(coins<POWER_PRICE[type]){showAnim('😢','KOIN KURANG!','Butuh <b>'+POWER_PRICE[type]+' koin</b>','<button class="btn btn-blue" onclick="closeAnim()">OK DEH</button>',false,false);return;}coins-=POWER_PRICE[type];powers[type]=(powers[type]||0)+1;saveData();updateCoinUI();updatePowerUI();showAnim(type==='shield'?'🛡️':type==='magnet'?'🧲':type==='double'?'🪙':type==='slow'?'🐢':'❤️','BERHASIL BELI '+type.toUpperCase()+'!','Sekarang punya: <b>'+powers[type]+'</b>','<button class="btn btn-green" onclick="closeAnim()">OKE!</button>',false,false);}
+function buyImmortal30(){if(coins<300){showAnim('😢','KOIN KURANG!','Butuh <b>300 koin</b>','<button class="btn btn-blue" onclick="closeAnim()">OK</button>',false,false);return;}coins-=300;immortal30Until=Date.now()+30000;saveData();updateCoinUI();updatePowerUI();showAnim('🛡️','IMORTAL 30 DETIK AKTIF!','Burung kamu kebal 30 detik!','<button class="btn btn-green" onclick="closeAnim();startGame()">▶️ GAS MAIN!</button>',true,false);}
+function doGacha(){if(coins<100){showAnim('😢','KOIN KURANG!','Gacha butuh <b>100 koin</b>','<button class="btn btn-blue" onclick="closeAnim()">OK</button>',false,false);return;}coins-=100;saveData();updateCoinUI();showAnim('🎲','GACHA LAGI MUTER...','Tunggu ya, lagi diacak...','',false,true);document.getElementById('animEmoji').className='animEmoji spin';var slot=document.getElementById('gachaSlot');var emojis=['🐤','🐱','🐶','🦄','🐉','💎','👑','🍕','👻','🪙','🛡️','❤️'];var ticks=0;var iv=setInterval(function(){ticks++;slot.textContent=emojis[Math.floor(Math.random()*emojis.length)]+emojis[Math.floor(Math.random()*emojis.length)]+emojis[Math.floor(Math.random()*emojis.length)];sfxClick();if(ticks>10){clearInterval(iv);finishGacha();}},120);}
+function finishGacha(){var r=Math.random();if(r<0.3){var add=50+Math.floor(Math.random()*150);coins+=add;showAnim('🪙','GACHA: DAPET KOIN!','Kamu dapet <b>+'+add+' KOIN!</b>','<button class="btn btn-purple" onclick="closeAnim();doGacha()">🎲 GACHA LAGI!</button><button class="btn btn-gray" style="margin-top:8px" onclick="closeAnim()">SIMPAN</button>',false,false);}else if(r<0.55){powers.shield++;powers.magnet++;showAnim('🛡️','GACHA: DAPET POWER!','Dapet <b>Shield + Magnet!</b>','<button class="btn btn-purple" onclick="closeAnim();doGacha()">🎲 GACHA LAGI!</button><button class="btn btn-gray" style="margin-top:8px" onclick="closeAnim()">SIMPAN</button>',false,false);}else if(r<0.75){powers.revive++;showAnim('❤️','GACHA: DAPET REVIVE!','Dapet <b>1x REVIVE!</b>','<button class="btn btn-purple" onclick="closeAnim();doGacha()">🎲 GACHA LAGI!</button><button class="btn btn-gray" style="margin-top:8px" onclick="closeAnim()">SIMPAN</button>',false,false);}else if(r<0.9){var skins=Object.keys(SKINS);var rnd=skins[Math.floor(Math.random()*skins.length)];if(ownedSkins.indexOf(rnd)===-1){ownedSkins.push(rnd);mySkin=rnd;showAnim(SKINS[rnd].emoji,'🎉 JACKPOT SKIN!','Dapet <b>'+SKINS[rnd].name+' '+SKINS[rnd].emoji+'</b>!<br>'+tierName(SKINS[rnd].tier),'<button class="btn btn-green" onclick="closeAnim();startGame()">▶️ PAKE & MAIN!</button>',SKINS[rnd].tier>=4,false);}else{coins+=200;showAnim('🪙','SKIN UDAH PUNYA!','Diganti <b>+200 KOIN!</b>','<button class="btn btn-purple" onclick="closeAnim();doGacha()">🎲 GACHA LAGI!</button>',false,false);}}else{immortal30Until=Date.now()+30000;showAnim('🛡️','🔥 LEGENDARIS! 🔥','Dapet <b>IMORTAL 30 DETIK!</b>','<button class="btn btn-green" onclick="closeAnim();startGame()">▶️ GAS MAIN!</button>',true,false);}saveData();updateCoinUI();updatePowerUI();renderSkins();}
+
+function setSkinFilter(f){skinFilter=f;sfxClick();['all','1','2','3','4','5'].forEach(function(k){var el=document.getElementById('f-'+k);if(el)el.className='filterBtn'+(String(k)===String(f)?' active':'');});renderSkins();}
+function skinBtnHTML(k){var s=SKINS[k];var owned=ownedSkins.indexOf(k)!==-1;var active=mySkin===k;var label=owned?(active?'<span class="ownedTag">✅ DIPAKAI</span>':'<span class="ownedTag">✅ DIMILIKI</span>'):'<span class="price">🪙 '+s.price+'</span>';var tierTxt=s.tier===1?'🥉 Biasa':s.tier===2?'🥈 Lumayan':s.tier===3?'🥇 Keren':s.tier===4?'💎 Sultan':'👑 Dewa';return '<div class="skinBtn t'+s.tier+' '+(active?'active':'')+'" onclick="clickSkin(\''+k+'\')"><span class="tierTag">'+tierTxt+'</span>'+s.emoji+'<small>'+s.name+'</small>'+label+'</div>';}
+function renderSkins(){var html='';Object.keys(SKINS).forEach(function(k){if(skinFilter==='all'||SKINS[k].tier==skinFilter)html+=skinBtnHTML(k);});document.getElementById('skinAll').innerHTML=html;document.getElementById('skinCountTxt').textContent=Object.keys(SKINS).length+' SKIN!';var cur=SKINS[mySkin];document.getElementById('skinName').textContent=cur.name;document.getElementById('gameSkinName').textContent=cur.name;document.getElementById('skinTierLabel').textContent='('+tierName(cur.tier)+')';document.getElementById('tierTxt').textContent=tierName(cur.tier);document.getElementById('gameTierTxt').textContent=tierName(cur.tier);document.getElementById('skinDescTxt').textContent='✨ '+cur.name+': '+cur.desc;}
+function clickSkin(k){sfxClick();if(ownedSkins.indexOf(k)!==-1){mySkin=k;saveData();renderSkins();sfxBuy();return;}var s=SKINS[k];if(coins<s.price){showAnim('😢','KOIN KURANG!','Skin '+s.name+' harganya <b>'+s.price+' koin</b><br>Kamu punya '+coins,'<button class="btn btn-blue" onclick="closeAnim()">OK, NABUNG DULU</button>',false,false);return;}showBuyConfirm(k);}
+
+function openRedeem(){sfxClick();updateImmortalUI();document.getElementById('redeemBox').style.display='flex';}
+function closeRedeem(){document.getElementById('redeemBox').style.display='none';}
+function claimRedeem(){var code=document.getElementById('redeemInput').value.trim().toUpperCase();if(!code){alert('Isi kode dulu!');return;}if(usedCodes.indexOf(code)!==-1){showAnim('😢','KODE UDAH DIPAKE!','Kode ini udah kamu pake','<button class="btn btn-gray" onclick="closeAnim()">OK</button>',false,false);return;}if(!REDEEM_CODES[code]){showAnim('❌','KODE SALAH!','Coba tanya ke Bang Alif!','<button class="btn btn-gray" onclick="closeAnim()">OK</button>',false,false);return;}var reward=REDEEM_CODES[code];usedCodes.push(code);if(reward.type==='immortal'){immortalUnlocked=true;immortalOn=true;saveImmortal();updateImmortalUI();showAnim('🛡️','IMORTAL TERBUKA!','Mode IMORTAL udah kebuka!','<button class="btn btn-green" onclick="closeAnim()">SIAP!</button>',true,false);}else if(reward.type==='coin'){coins+=reward.amount;showAnim('🪙','BERHASIL!','Dapet <b>'+reward.msg+'</b>!','<button class="btn btn-green" onclick="closeAnim()">YEAY!</button>',false,false);}else{if(ownedSkins.indexOf(reward.skin)===-1)ownedSkins.push(reward.skin);mySkin=reward.skin;showAnim(SKINS[reward.skin].emoji,'BERHASIL!','Dapet <b>'+reward.msg+'</b>!','<button class="btn btn-green" onclick="closeAnim()">KEREN!</button>',true,false);}saveData();updateCoinUI();renderSkins();document.getElementById('redeemInput').value='';closeRedeem();}
+document.getElementById('redeemInput').addEventListener('keydown',function(e){if(e.key==='Enter')claimRedeem();});
+
+var isRegisterMode=false;
+function toggleLoginMode(){isRegisterMode=!isRegisterMode;document.getElementById('loginTitle').textContent=isRegisterMode?'Daftar Akun Baru':'Masuk';document.getElementById('loginSub').textContent=isRegisterMode?'Buat akun dengan PIN 6 digit':'Masuk pakai PIN 6 digit kamu';document.getElementById('loginBtn').textContent=isRegisterMode?'DAFTAR & MAIN! 🚀':'MASUK & MAIN! 🚀';document.getElementById('toggleModeBtn').textContent=isRegisterMode?'Sudah punya akun? Masuk':'Belum punya akun? Daftar';sfxClick();}
+function sha256(str){if(window.crypto&&crypto.subtle){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(str)).then(function(buf){return Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,'0');}).join('');});}var h=0;for(var i=0;i<str.length;i++){h=((h<<5)-h)+str.charCodeAt(i);h|=0;}return Promise.resolve('fb_'+Math.abs(h).toString(16)+'_'+str.length);}
+function doLogin(){var n=document.getElementById('username').value.trim().toLowerCase();var pin=document.getElementById('pin').value.trim();var statusEl=document.getElementById('statusTxt');if(!n||n.length<3){alert('Nama minimal 3 karakter!');return;}if(!/^[a-z0-9_]+$/.test(n)){alert('Nama hanya boleh huruf, angka, underscore!');return;}if(!/^\d{6}$/.test(pin)){alert('PIN harus 6 digit angka!');return;}statusEl.textContent='Memproses...';auth.signInAnonymously().then(function(){return sha256(n+':'+pin);}).then(function(pinHash){var userRef=db.ref('users/'+n);return userRef.once('value').then(function(snap){var data=snap.val();if(isRegisterMode){if(data&&data.pinHash){throw new Error('Nama sudah dipakai! Coba nama lain atau masuk.');}return userRef.set({name:n,pinHash:pinHash,created:Date.now(),coins:0,best:0,skin:'kuning',ownedSkins:['kuning'],usedCodes:[],powers:{shield:0,magnet:0,double:0,slow:0,revive:1},lastDaily:'',dailyStreak:0}).then(function(){return {data:null,isNew:true};});}else{if(!data){throw new Error('Akun tidak ditemukan. Daftar dulu!');}if(data.pinHash!==pinHash){throw new Error('PIN salah!');}return {data:data,isNew:false};}});}).then(function(result){currentUser=n;localStorage.setItem('alif_name',n);localStorage.setItem('alif_auth',auth.currentUser.uid);if(result.data){var d=result.data;coins=d.coins||0;best=d.best||0;mySkin=d.skin||'kuning';ownedSkins=d.ownedSkins||['kuning'];usedCodes=d.usedCodes||[];powers=d.powers||powers;lastDailyClaim=d.lastDaily||'';dailyStreak=d.dailyStreak||0;localStorage.setItem('alif_last_daily',lastDailyClaim);localStorage.setItem('alif_daily_streak',dailyStreak);}else{coins=0;best=0;mySkin='kuning';ownedSkins=['kuning'];usedCodes=[];powers={shield:0,magnet:0,double:0,slow:0,revive:1};lastDailyClaim='';dailyStreak=0;}localStorage.setItem('alif_coins',coins);localStorage.setItem('alif_best',best);localStorage.setItem('alif_skin',mySkin);localStorage.setItem('alif_owned',JSON.stringify(ownedSkins));localStorage.setItem('alif_usedcodes',JSON.stringify(usedCodes));localStorage.setItem('alif_powers',JSON.stringify(powers));sfxBuy();statusEl.textContent='✅ Berhasil!';showMenu();}).catch(function(err){statusEl.textContent='❌ '+err.message;sfxDie();alert('❌ '+err.message);});}
+
+function showMenu(){document.getElementById('loginCard').style.display='none';var mc=document.getElementById('menuCard');mc.style.display='block';mc.classList.add('show');document.getElementById('gameScreen').style.display='none';document.getElementById('showName').textContent=currentUser;document.getElementById('bestScore').textContent=best;updateCoinUI();renderSkins();updatePowerUI();startChatListener();startPresence();}
+function doLogout(){if(auth)auth.signOut().catch(function(){});stopPresence();currentUser='';localStorage.removeItem('alif_auth');var mc=document.getElementById('menuCard');mc.style.display='none';mc.classList.remove('show');document.getElementById('gameScreen').style.display='none';document.getElementById('loginCard').style.display='block';document.getElementById('pin').value='';document.getElementById('statusTxt').textContent='Silakan masuk lagi';}
+
+function showRank(){sfxClick();document.getElementById('rankBox').style.display='flex';document.getElementById('rankList').innerHTML='<p style="text-align:center;color:#888">Memuat rank...</p>';db.ref('leaderboard').orderByChild('score').limitToLast(10).once('value',function(snap){var data=snap.val();if(!data){document.getElementById('rankList').innerHTML='<p style="text-align:center">Belum ada pemain lain!<br>Jadilah yang pertama! 🔥</p>';return;}var list=[];Object.keys(data).forEach(function(k){list.push(data[k]);});list.sort(function(a,b){return b.score-a.score;});var medals=['🥇','🥈','🥉','4.','5.','6.','7.','8.','9.','10.'];var html='';list.forEach(function(p,i){var isMe=p.name===currentUser;var bg=isMe?'background:#e8f0ff;border:2px solid #0066ff;':'background:#f0f4ff;';html+='<div style="display:flex;justify-content:space-between;align-items:center;'+bg+'padding:10px 12px;border-radius:12px;margin-bottom:8px"><span><b>'+medals[i]+' '+p.name+'</b>'+(isMe?' <span style="background:#0066ff;color:#fff;font-size:10px;padding:2px 6px;border-radius:99px">KAMU</span>':'')+'<br><span style="font-size:11px;color:#888">🪙 '+p.coins+' koin</span></span><b style="font-size:18px;color:#001aff">'+p.score+'</b></div>';});document.getElementById('rankList').innerHTML=html;});}
+function closeRank(){document.getElementById('rankBox').style.display='none';}
+function saveScoreToRank(){if(!currentUser)return;db.ref('leaderboard/'+currentUser).set({name:currentUser,score:best,coins:coins,time:Date.now()});}
+
+var chatStarted=false;
+function startChatListener(){if(chatStarted)return;chatStarted=true;db.ref('chat').limitToLast(50).on('value',function(snap){var html='';var data=snap.val();if(data){Object.keys(data).forEach(function(k){var m=data[k];var isMe=m.name===currentUser;html+='<div class="msg '+(isMe?'me':'')+'"><div class="bubble"><b style="font-size:11px">'+m.name+'</b><br>'+m.text+'</div></div>';});}document.getElementById('chatList').innerHTML=html||'<p style="color:#888;text-align:center">Belum ada chat!</p>';var l=document.getElementById('chatList');l.scrollTop=l.scrollHeight;});}
+function openChat(){document.getElementById('chatBox').style.display='flex';startChatListener();}
+function closeChat(){document.getElementById('chatBox').style.display='none';}
+function sendChat(){var inp=document.getElementById('chatInput');var t=inp.value.trim();if(!t)return;db.ref('chat').push({name:currentUser||'Anonim',text:t,time:Date.now()});inp.value='';sfxClick();}
+document.getElementById('chatInput').addEventListener('keydown',function(e){if(e.key==='Enter')sendChat();});
+
+// ========== DAILY LOGIN ==========
+function todayStr(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+var DAILY_REWARDS=[
+  {emoji:'🪙',label:'10 Koin',type:'coin',amount:10},
+  {emoji:'🪙',label:'20 Koin',type:'coin',amount:20},
+  {emoji:'🛡️',label:'Shield',type:'power',power:'shield'},
+  {emoji:'🪙',label:'30 Koin',type:'coin',amount:30},
+  {emoji:'🧲',label:'Magnet',type:'power',power:'magnet'},
+  {emoji:'❤️',label:'Revive',type:'power',power:'revive'},
+  {emoji:'🎁',label:'JACKPOT',type:'jackpot'}
+];
+function getDailyState(){var today=todayStr();var claimedToday=(lastDailyClaim===today);var consecutive=false;if(lastDailyClaim){var y=new Date();y.setDate(y.getDate()-1);var yStr=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');consecutive=(lastDailyClaim===yStr);}var nextDay=claimedToday?dailyStreak:(consecutive?dailyStreak+1:1);return{today:today,claimed:claimedToday,streak:claimedToday?dailyStreak:nextDay,consecutive:consecutive};}
+function openDaily(){sfxClick();renderDaily();document.getElementById('dailyBox').style.display='flex';}
+function closeDaily(){document.getElementById('dailyBox').style.display='none';}
+function renderDaily(){var state=getDailyState();var grid=document.getElementById('dailyGrid');var html='';for(var i=0;i<7;i++){var r=DAILY_REWARDS[i];var isClaimed=false;var isToday=false;if(state.claimed){isClaimed=i<state.streak;}else{isClaimed=i<state.streak-1;isToday=(i===state.streak-1);}var cls='dailyDay'+(isClaimed?' claimed':'')+(isToday?' today':'');html+='<div class="'+cls+'"><span class="dayEmoji">'+r.emoji+'</span><span>Hari '+(i+1)+'</span><span class="dayReward">'+r.label+'</span></div>';}grid.innerHTML=html;var btn=document.getElementById('dailyClaimBtn');var status=document.getElementById('dailyStatus');if(state.claimed){btn.style.display='none';status.textContent='✅ Hari ini sudah diambil! Login lagi besok.';status.style.color='#00C853';}else{btn.style.display='block';status.textContent='🎁 Hadiah hari ke-'+state.streak+' siap diambil!';status.style.color='#FF6D00';}}
+function claimDaily(){var state=getDailyState();if(state.claimed){alert('Hari ini sudah claim!');return;}var r=DAILY_REWARDS[state.streak-1];if(!r)r=DAILY_REWARDS[6];lastDailyClaim=state.today;dailyStreak=state.streak;localStorage.setItem('alif_last_daily',lastDailyClaim);localStorage.setItem('alif_daily_streak',dailyStreak);if(currentUser&&db){db.ref('users/'+currentUser).update({lastDaily:lastDailyClaim,dailyStreak:dailyStreak});}
+if(r.type==='coin'){coins+=r.amount;showAnim('🪙','HADIAH HARIAN!','Dapet <b>'+r.amount+' Koin!</b><br>Hari ke-'+state.streak+' streak!','<button class="btn btn-green" onclick="closeAnim();closeDaily()">YEAY!</button>',false,false);}else if(r.type==='power'){powers[r.power]=(powers[r.power]||0)+1;saveData();updatePowerUI();var powerName=r.power==='shield'?'Shield':r.power==='magnet'?'Magnet':'Revive';showAnim(r.emoji,'HADIAH HARIAN!','Dapet <b>'+powerName+'!</b><br>Hari ke-'+state.streak+' streak!','<button class="btn btn-green" onclick="closeAnim();closeDaily()">MANTAP!</button>',false,false);}else{coins+=100;powers.revive=(powers.revive||0)+1;powers.shield=(powers.shield||0)+1;showAnim('🎁','JACKPOT HARIAN!','Dapet <b>100 Koin + Revive + Shield!</b><br>Hari ke-'+state.streak+' streak!','<button class="btn btn-green" onclick="closeAnim();closeDaily()">LUAR BIASA!</button>',true,false);}saveData();updateCoinUI();updatePowerUI();sfxJackpot();closeDaily();}
+
+// ========== WHO'S ONLINE ==========
+var presenceRef=null;
+function startPresence(){if(!currentUser||!db||!onlineConnected)return;stopPresence();var uid=currentUser;presenceRef=db.ref('online/'+uid);presenceRef.set({name:uid,time:Date.now()});presenceRef.onDisconnect().remove();}
+function stopPresence(){if(presenceRef){presenceRef.remove().catch(function(){});presenceRef=null;}}
+function openOnlineList(){sfxClick();document.getElementById('onlineBox').style.display='flex';document.getElementById('onlineList').innerHTML='<p style="text-align:center;color:#888">Memuat pemain online...</p>';fetchOnlinePlayers();}
+function closeOnlineList(){document.getElementById('onlineBox').style.display='none';if(onlineListener){onlineListener.off();onlineListener=null;}}
+function fetchOnlinePlayers(){if(onlineListener){onlineListener.off();onlineListener=null;}var list=document.getElementById('onlineList');if(!onlineConnected){list.innerHTML='<p style="text-align:center;color:#D32F2F">⚠️ Server offline, tidak bisa memuat daftar online.</p>';return;}onlineListener=db.ref('online');onlineListener.on('value',function(snap){var data=snap.val()||{};var now=Date.now();var active=[];Object.keys(data).forEach(function(k){var p=data[k];if(p&&typeof p.time==='number'&&(now-p.time)<120000){active.push(p);}});active.sort(function(a,b){return a.name.localeCompare(b.name);});if(active.length===0){list.innerHTML='<p style="text-align:center;color:#888">Tidak ada pemain online selain kamu.</p>';return;}var html='';active.forEach(function(p){var isMe=p.name===currentUser;var initial=p.name.charAt(0).toUpperCase();var bg=isMe?'background:#E3F2FD;border:2px solid #0066ff;':'background:#f0f4ff;';html+='<div class="onlinePlayer" style="'+bg+'"><div class="avatar">'+initial+'</div><div class="info"><b>'+p.name+(isMe?' <span style="background:#0066ff;color:#fff;font-size:10px;padding:1px 5px;border-radius:99px">KAMU</span>':'')+'</b><small>Online sejak '+new Date(p.time).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})+'</small></div><div class="dot"></div></div>';});list.innerHTML=html;},function(err){list.innerHTML='<p style="text-align:center;color:#D32F2F">Gagal memuat: '+err.message+'</p>';});}
+
+// ========== GAME ==========
+var cv=document.getElementById('gameCanvas'),ctx=cv.getContext('2d');
+var birdY,birdV,pipes,score,gameOn,gameLoop,wingUp=0,coinsThisGame=0,frame=0,floatCoins=[],coinPopups=[];
+function startGame(){document.getElementById('loginCard').style.display='none';var mc=document.getElementById('menuCard');mc.style.display='none';mc.classList.remove('show');document.getElementById('gameScreen').style.display='block';document.getElementById('gameOverBox').style.display='none';birdY=250;birdV=0;pipes=[];floatCoins=[];coinPopups=[];particles=[];score=0;coinsThisGame=0;gameOn=true;frame=0;activeShield=powers.shield>0;activeMagnet=powers.magnet>0;activeDouble=powers.double>0;activeSlow=powers.slow>0;if(activeShield)powers.shield--;if(activeMagnet)powers.magnet--;if(activeDouble)powers.double--;if(activeSlow)powers.slow--;saveData();updatePowerUI();document.getElementById('scoreTxt').textContent='0';document.getElementById('gameSkinName').textContent=SKINS[mySkin].name;updateCoinUI();clearInterval(gameLoop);gameLoop=setInterval(drawGame,20);}
+function useRevive(){if((powers.revive||0)<=0){showAnim('😢','GAK PUNYA REVIVE!','Beli dulu 50 koin!','<button class="btn btn-blue" onclick="closeAnim()">OK</button>',false,false);return;}powers.revive--;saveData();updatePowerUI();document.getElementById('gameOverBox').style.display='none';birdY=250;birdV=0;pipes=[];gameOn=true;clearInterval(gameLoop);gameLoop=setInterval(drawGame,20);sfxBuy();}
+function buyReviveNow(){if(coins<50){showAnim('😢','KOIN KURANG!','Butuh 50 koin','<button class="btn btn-blue" onclick="closeAnim()">OK</button>',false,false);return;}coins-=50;saveData();updateCoinUI();useRevive();}
+function retryGame(){sfxClick();startGame();}
+function backToMenu(){clearInterval(gameLoop);gameOn=false;document.getElementById('gameOverBox').style.display='none';showMenu();}
+function flap(){if(!gameOn)return;birdV=-8;wingUp=1;sfxFlap();}
+cv.addEventListener('touchstart',function(e){e.preventDefault();flap();});
+cv.addEventListener('mousedown',flap);
+document.addEventListener('keydown',function(e){if(e.code==='Space'){if(document.getElementById('gameScreen').style.display==='block'){if(!gameOn&&document.getElementById('gameOverBox').style.display==='block'){retryGame();}else{flap();}}}});
+
+function drawPipe(x,y,w,h,isTop){var g=ctx.createLinearGradient(x,0,x+w,0);g.addColorStop(0,'#1B7A2E');g.addColorStop(0.2,'#2ECC71');g.addColorStop(0.45,'#A9F5C0');g.addColorStop(0.7,'#2ECC71');g.addColorStop(1,'#146A24');ctx.fillStyle=g;ctx.fillRect(x,y,w,h);ctx.fillStyle='rgba(255,255,255,0.55)';ctx.fillRect(x+6,y,7,h);ctx.fillStyle='rgba(0,0,0,0.18)';ctx.fillRect(x+w-7,y,7,h);ctx.fillStyle='#0F5A1E';ctx.fillRect(x,y,2,h);ctx.fillRect(x+w-2,y,2,h);var capH=26,capX=x-5,capW=w+10;var cg=ctx.createLinearGradient(capX,0,capX+capW,0);cg.addColorStop(0,'#1B7A2E');cg.addColorStop(0.25,'#3DDC84');cg.addColorStop(0.5,'#C8F7D8');cg.addColorStop(0.75,'#2ECC71');cg.addColorStop(1,'#146A24');ctx.fillStyle=cg;if(isTop){var cy=y+h-capH;ctx.fillRect(capX,cy,capW,capH);ctx.fillStyle='rgba(255,255,255,0.6)';ctx.fillRect(capX+6,cy+3,7,capH-6);ctx.fillStyle='#0F5A1E';ctx.fillRect(capX,cy,capW,2);ctx.fillRect(capX,cy+capH-2,capW,2);ctx.fillRect(capX,cy,2,capH);ctx.fillRect(capX+capW-2,cy,2,capH);}else{ctx.fillRect(capX,y,capW,capH);ctx.fillStyle='rgba(255,255,255,0.6)';ctx.fillRect(capX+6,y+3,7,capH-6);ctx.fillStyle='#0F5A1E';ctx.fillRect(capX,y,capW,2);ctx.fillRect(capX,y+capH-2,capW,2);ctx.fillRect(capX,y,2,capH);ctx.fillRect(capX+capW-2,y,2,capH);}}
+function drawCloud(x,y,s){ctx.fillStyle='#FFFFFF';ctx.beginPath();ctx.ellipse(x+28*s,y+10*s,36*s,14*s,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(x,y,18*s,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(x+24*s,y-8*s,24*s,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(x+50*s,y,18*s,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(x+34*s,y-18*s,15*s,0,Math.PI*2);ctx.fill();ctx.fillStyle='rgba(180,220,240,0.5)';ctx.beginPath();ctx.ellipse(x+28*s,y+16*s,32*s,6*s,0,0,Math.PI*2);ctx.fill();}
+function drawCoin(x,y,scale){ctx.save();ctx.translate(x,y);ctx.scale(scale,1);ctx.fillStyle='#FFD700';ctx.strokeStyle='#FFA000';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,0,13,16,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#FFF59D';ctx.beginPath();ctx.ellipse(-2,0,8,11,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#FF8F00';ctx.font='bold 16px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('★',0,1);ctx.restore();}
+function getSkinColor(){var s=SKINS[mySkin];if(s.anim==='pelangi'){var hues=['#FF5252','#FF9800','#FFEB3B','#69F0AE','#40C4FF','#7C4DFF'];return{body:hues[Math.floor(frame/25)%hues.length],wing:'#fff',belly:'#fff'};}return s;}
+function spawnTrail(){if(!animOn)return;var s=SKINS[mySkin];if(!s.trail)return;if(s.tier===2&&frame%5!==0)return;if(s.tier>=3&&frame%3!==0)return;if(particles.length>=12)particles.shift();particles.push({x:80-22,y:birdY+4,vy:-0.6,vx:-0.8,life:28,size:s.tier>=4?4.5:3.5,color:s.trail});}
+function drawParticles(){for(var i=particles.length-1;i>=0;i--){var p=particles[i];p.y+=p.vy;p.x+=p.vx;p.life--;if(p.life<=0){particles.splice(i,1);continue;}ctx.globalAlpha=p.life/28*0.8;ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;}
+
+function drawSkinBackground(){var s=SKINS[mySkin]||SKINS.kuning;var bg=s.bg||'default';if(bg==='solar'){var g=ctx.createRadialGradient(180,80,20,180,80,400);g.addColorStop(0,'#FFF176');g.addColorStop(0.4,'#FFB300');g.addColorStop(1,'#FF6F00');ctx.fillStyle=g;ctx.fillRect(0,0,360,520);ctx.save();ctx.translate(180,80);ctx.rotate(frame/60);for(var i=0;i<12;i++){ctx.rotate(Math.PI/6);ctx.fillStyle='rgba(255,235,59,0.25)';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(360,-20);ctx.lineTo(360,20);ctx.closePath();ctx.fill();}ctx.restore();ctx.fillStyle='#FFF59D';ctx.beginPath();ctx.arc(300,60,38,0,Math.PI*2);ctx.fill();ctx.fillStyle='#FFEB3B';ctx.beginPath();ctx.arc(300,60,28,0,Math.PI*2);ctx.fill();}else if(bg==='hell'){var g2=ctx.createLinearGradient(0,0,0,520);g2.addColorStop(0,'#1A0000');g2.addColorStop(0.5,'#4A0000');g2.addColorStop(1,'#8B0000');ctx.fillStyle=g2;ctx.fillRect(0,0,360,520);for(var i=0;i<20;i++){var px=(i*37+frame*1.5)%360;var py=520-((i*53+frame*3)%520);var r=2+Math.sin(frame/10+i)*1.5;ctx.fillStyle='rgba(255,87,34,'+(0.3+Math.sin(frame/8+i)*0.2)+')';ctx.beginPath();ctx.arc(px,py,r,0,Math.PI*2);ctx.fill();}ctx.fillStyle='rgba(139,0,0,0.8)';ctx.beginPath();ctx.arc(300,70,42,0,Math.PI*2);ctx.fill();ctx.fillStyle='rgba(255,61,0,0.6)';ctx.beginPath();ctx.arc(300,70,34,0,Math.PI*2);ctx.fill();}else{var g3=ctx.createLinearGradient(0,0,0,520);g3.addColorStop(0,'#4FC3F7');g3.addColorStop(0.6,'#B3E5FC');g3.addColorStop(1,'#FFF9C4');ctx.fillStyle=g3;ctx.fillRect(0,0,360,520);drawCloud(45,75,0.9);drawCloud(250,140,0.7);drawCloud(160,260,0.6);}}
+
+function drawBird(x,y){
+  var c=getSkinColor();var s=SKINS[mySkin];var tier=s.tier;
+  var rot=birdV>0?Math.min(birdV*3,25):Math.max(birdV*3,-20);
+  var extraY=0,extraRot=0,extraScale=1;
+  if(animOn){
+    if(s.anim==='flapPelan'){extraRot=Math.sin(frame/10)*2;}
+    if(s.anim==='flapTrail'){extraRot=Math.sin(frame/8)*3;}
+    if(s.anim==='goyangKenceng'){extraRot=Math.sin(frame/6)*5;extraY=Math.sin(frame/8)*2;}
+    if(s.anim==='melayang'){extraY=Math.sin(frame/10)*4;}
+    if(s.anim==='kedip'){extraY=Math.sin(frame/12)*2;}
+    if(s.anim==='pelangi'){extraRot=Math.sin(frame/7)*4;extraY=Math.sin(frame/9)*2;}
+    if(s.anim==='naga'){extraRot=Math.sin(frame/6)*4;extraY=Math.sin(frame/8)*2;}
+    if(s.anim==='kilau'){extraScale=1+Math.sin(frame/10)*0.04;extraY=Math.sin(frame/10)*2;}
+    if(s.anim==='dewa'){extraY=Math.sin(frame/10)*3;extraScale=1+Math.sin(frame/12)*0.03;extraRot=Math.sin(frame/10)*2;}
+    if(s.anim==='matahari'){extraY=Math.sin(frame/8)*3;extraScale=1+Math.sin(frame/6)*0.05;extraRot=Math.sin(frame/10)*3;}
+    if(s.anim==='iblis'){extraY=Math.sin(frame/5)*4;extraRot=Math.sin(frame/4)*5;}
+  }
+  if(activeShield||Date.now()<immortal30Until||immortalOn){ctx.strokeStyle='rgba(0,200,83,0.9)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,30,0,Math.PI*2);ctx.stroke();}
+  if(tier>=5&&animOn&&s.anim!=='matahari'&&s.anim!=='iblis'){
+    ctx.strokeStyle='#FFD700';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y-26+extraY,12,4,0,0,Math.PI*2);ctx.stroke();
+    ctx.fillStyle='#FFD700';ctx.beginPath();ctx.moveTo(x-9,y-13+extraY);ctx.lineTo(x-9,y-21+extraY);ctx.lineTo(x-4,y-16+extraY);ctx.lineTo(x,y-23+extraY);ctx.lineTo(x+4,y-16+extraY);ctx.lineTo(x+9,y-21+extraY);ctx.lineTo(x+9,y-13+extraY);ctx.closePath();ctx.fill();
+  }
+  if(s.anim==='matahari'&&animOn){
+    ctx.save();ctx.translate(x,y+extraY);ctx.rotate(frame/20);
+    for(var i=0;i<8;i++){ctx.rotate(Math.PI/4);ctx.fillStyle='rgba(255,235,59,0.8)';ctx.beginPath();ctx.moveTo(0,-32);ctx.lineTo(-5,-46);ctx.lineTo(5,-46);ctx.closePath();ctx.fill();}
+    ctx.restore();
+    ctx.strokeStyle='rgba(255,213,0,0.7)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,34,0,Math.PI*2);ctx.stroke();
+  }
+  if(s.anim==='iblis'&&animOn){
+    ctx.save();ctx.translate(x,y+extraY);
+    for(var f=0;f<3;f++){var fh=12+Math.sin(frame/5+f*2)*8;ctx.fillStyle='rgba(255,61,0,'+(0.7-f*0.15)+')';ctx.beginPath();ctx.moveTo(-24,-4+f*4);ctx.lineTo(-24-fh,-10+f*4);ctx.lineTo(-24,-2+f*4);ctx.closePath();ctx.fill();}
+    ctx.restore();
+    ctx.strokeStyle='rgba(139,0,0,0.8)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,34,0,Math.PI*2);ctx.stroke();
+    ctx.fillStyle='#3E2723';
+    ctx.beginPath();ctx.moveTo(x-8,y-16+extraY);ctx.lineTo(x-13,y-30+extraY);ctx.lineTo(x-3,y-18+extraY);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(x+8,y-16+extraY);ctx.lineTo(x+13,y-30+extraY);ctx.lineTo(x+3,y-18+extraY);ctx.closePath();ctx.fill();
+  }
+  ctx.save();ctx.translate(x,y+extraY);ctx.rotate((rot+extraRot)*Math.PI/180);ctx.scale(extraScale,extraScale);
+  if(s.anim==='naga'&&animOn){ctx.fillStyle='#1B5E20';ctx.beginPath();ctx.moveTo(-14,-10);ctx.lineTo(-9,-24);ctx.lineTo(-2,-12);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(2,-12);ctx.lineTo(9,-24);ctx.lineTo(14,-10);ctx.closePath();ctx.fill();}
+  if(s.name==='UNICORN'&&animOn){ctx.fillStyle='#FFD700';ctx.beginPath();ctx.moveTo(6,-12);ctx.lineTo(14,-26);ctx.lineTo(12,-10);ctx.closePath();ctx.fill();}
+  if(s.name==='DINO'&&animOn){ctx.fillStyle='#2E7D32';ctx.beginPath();ctx.moveTo(-18,2);ctx.lineTo(-30,8);ctx.lineTo(-16,10);ctx.closePath();ctx.fill();}
+  if((s.name==='KUCING'||s.name==='ANJING'||s.name==='KELINCI')&&animOn){ctx.fillStyle=c.body;ctx.beginPath();ctx.arc(-10,-15,4,0,Math.PI*2);ctx.arc(2,-16,4,0,Math.PI*2);ctx.fill();}
+  if(s.anim==='melayang'&&s.name==='HANTU'){ctx.globalAlpha=0.9;}
+  ctx.fillStyle=c.wing;ctx.beginPath();ctx.moveTo(-18,2);ctx.lineTo(-32,-6);ctx.lineTo(-30,8);ctx.closePath();ctx.fill();
+  ctx.fillStyle=c.body;ctx.beginPath();ctx.ellipse(0,0,22,17,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=c.belly;ctx.beginPath();ctx.ellipse(2,7,14,8,0,0,Math.PI*2);ctx.fill();
+  wingUp*=0.9;var wy=wingUp>0.3?-6:3;
+  var flapAmt=tier===1?2:tier===2?3:tier===3?4:tier===4?5:6;
+  ctx.fillStyle=c.wing;ctx.beginPath();ctx.ellipse(-4,wy+Math.sin(frame/6)*flapAmt*0.3,13,8,-0.3,0,Math.PI*2);ctx.fill();
+  if(s.anim==='kilau'&&animOn&&frame%20<10){ctx.fillStyle='rgba(255,255,255,0.9)';ctx.beginPath();ctx.moveTo(-8,-8);ctx.lineTo(-2,-2);ctx.lineTo(-8,2);ctx.lineTo(-14,-2);ctx.closePath();ctx.fill();}
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(10,-6,7,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#000';ctx.beginPath();ctx.arc(12,-6,3.5,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(13,-7,1.2,0,Math.PI*2);ctx.fill();
+  if(s.name==='NINJA'){ctx.fillStyle='#000';ctx.fillRect(2,-12,18,6);}
+  if(s.anim==='kedip'&&animOn){ctx.fillStyle=frame%30<15?'#FF0000':'#00FF00';ctx.beginPath();ctx.arc(12,-6,2.5,0,Math.PI*2);ctx.fill();}
+  if(s.name==='ALIEN'){ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(11,-6,5,7,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#AED581';ctx.beginPath();ctx.arc(11,-6,3,0,Math.PI*2);ctx.fill();}
+  ctx.fillStyle=s.anim==='naga'?'#FFD600':'#FF6D00';ctx.beginPath();ctx.moveTo(18,-1);ctx.lineTo(30,2);ctx.lineTo(18,6);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#FF9E00';ctx.beginPath();ctx.moveTo(18,6);ctx.lineTo(28,7);ctx.lineTo(18,11);ctx.closePath();ctx.fill();
+  ctx.restore();ctx.globalAlpha=1;
+}
+
+function drawGame(){
+  if(!gameOn)return;frame++;
+  birdV+=0.45;birdY+=birdV;
+  var speed=activeSlow?1.4:2.5;
+  spawnTrail();
+  if(pipes.length===0||pipes[pipes.length-1].x<30){var gapY=Math.random()*220+80;pipes.push({x:360,gap:gapY});floatCoins.push({x:385,y:gapY+65,taken:false,bob:0});if(Math.random()<0.4){floatCoins.push({x:435,y:gapY+65,taken:false,bob:5});}}
+  for(var i=0;i<pipes.length;i++){pipes[i].x-=speed;}
+  for(var c=0;c<floatCoins.length;c++){floatCoins[c].x-=speed;floatCoins[c].bob+=0.15;}
+  for(var ci=0;ci<floatCoins.length;ci++){var fc=floatCoins[ci];if(!fc.taken){var dx=80-fc.x;var dy=birdY-(fc.y+Math.sin(fc.bob)*5);var radius=activeMagnet?60:28;if(Math.abs(dx)<radius&&Math.abs(dy)<radius){fc.taken=true;var gain=activeDouble?20:10;coins+=gain;coinsThisGame+=gain;updateCoinUI();saveData();coinPopups.push({x:80,y:birdY-30,life:30,text:'+'+gain+' 🪙'});sfxCoin();}}}
+  for(var pi=coinPopups.length-1;pi>=0;pi--){coinPopups[pi].y-=1.5;coinPopups[pi].life--;if(coinPopups[pi].life<=0)coinPopups.splice(pi,1);}
+  if(pipes.length&&pipes[0].x<-60){pipes.shift();score++;var sc=activeDouble?10:5;coins+=sc;coinsThisGame+=sc;document.getElementById('scoreTxt').textContent=score;updateCoinUI();saveData();if(score>best){best=score;saveData();}sfxScore();}
+  var hit=false;if(birdY<0||birdY>500)hit=true;
+  for(var j=0;j<pipes.length;j++){var p=pipes[j];if(80+20>p.x&&80-20<p.x+50){if(birdY-15<p.gap||birdY+15>p.gap+130)hit=true;}}
+  var isImmortalNow=immortalOn||(Date.now()<immortal30Until);
+  if(hit&&isImmortalNow){hit=false;if(birdY<20){birdY=20;birdV=2;}if(birdY>485){birdY=485;birdV=-6;}else{birdV=-4;}}
+  else if(hit&&activeShield){hit=false;activeShield=false;updatePowerUI();birdV=-6;coinPopups.push({x:80,y:birdY-35,life:30,text:'🛡️ SHIELD PECAH!'});}
+  if(hit){
+    gameOn=false;
+    sfxDie();
+    document.getElementById('finalScore').textContent=score;
+    document.getElementById('finalDetail').textContent='🪙 Koin: +'+coinsThisGame+' | Terbaik: '+best;
+    if(powers.revive>0){document.getElementById('reviveBtn').style.display='block';}else{document.getElementById('reviveBtn').style.display='none';}
+    document.getElementById('gameOverBox').style.display='block';
+    if(score>best){best=score;saveData();}
+    return;
+  }
+  drawSkinBackground();
+  for(var k=0;k<pipes.length;k++){var pp=pipes[k];drawPipe(pp.x,0,50,pp.gap,true);drawPipe(pp.x,pp.gap+130,50,520-pp.gap-130,false);}
+  for(var f=0;f<floatCoins.length;f++){var coin=floatCoins[f];if(!coin.taken&&coin.x>-30&&coin.x<390){var scale=Math.abs(Math.sin(frame/10+f))*0.4+0.6;ctx.fillStyle='rgba(255,215,0,0.3)';ctx.beginPath();ctx.arc(coin.x,coin.y+Math.sin(coin.bob)*5,22,0,Math.PI*2);ctx.fill();drawCoin(coin.x,coin.y+Math.sin(coin.bob)*5,scale);}}
+  ctx.fillStyle='#8D6E63';ctx.fillRect(0,500,360,20);ctx.fillStyle='#66BB6A';ctx.fillRect(0,500,360,8);ctx.fillStyle='#388E3C';ctx.fillRect(0,506,360,2);
+  drawParticles();
+  drawBird(80,birdY);
+  ctx.textAlign='center';
+  for(var pp2=0;pp2<coinPopups.length;pp2++){var cp=coinPopups[pp2];ctx.fillStyle='#FFD700';ctx.strokeStyle='#000';ctx.lineWidth=3;ctx.font='bold 18px Arial';ctx.strokeText(cp.text,cp.x,cp.y);ctx.fillText(cp.text,cp.x,cp.y);}
+  ctx.fillStyle='#fff';ctx.strokeStyle='rgba(0,0,0,0.5)';ctx.lineWidth=4;ctx.font='bold 32px Arial';ctx.strokeText(score,172,55);ctx.fillText(score,172,55);
+}
+</script>
+</body>
+</html>
