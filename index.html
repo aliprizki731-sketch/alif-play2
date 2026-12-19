@@ -335,9 +335,13 @@ function startGiftListener(){
 }
 function startBroadcastListener(){
   if(!currentUser||!db)return;
-  db.ref('notifications/_all').on('child_added',function(snap){
+  var lastSeen=parseInt(localStorage.getItem('alif_last_broadcast')||'0');
+  db.ref('broadcasts').limitToLast(5).on('child_added',function(snap){
     var n=snap.val();
-    if(n&&n.type==='broadcast'){
+    if(!n||!n.time)return;
+    if(n.time>lastSeen){
+      localStorage.setItem('alif_last_broadcast',n.time);
+      lastSeen=n.time;
       showAnim('📢','PENGUMUMAN!','<b>'+n.message+'</b>','<button class="btn btn-green" onclick="closeAnim()">OK</button>',false,false);
     }
   });
